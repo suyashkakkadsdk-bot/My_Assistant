@@ -1,0 +1,20 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+venv/
+.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Generated media
+*.mp3
+screenshot*.png
+
+# OS
+.DS_Store
+Thumbs.db
