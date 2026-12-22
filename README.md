@@ -16,7 +16,20 @@ powered by **NVIDIA Nemotron** via the OpenAI SDK.
   `SpeechRecognition` (`en-IN`/`hi-IN`) with OnePlus/MME Bluetooth mic auto-select
   (`OnePlus Nord Buds 3 Pro`) and a 0.4s Bluetooth profile-switch pause.
 - **CLI** (`main.py`): Choose Text Mode (type) or Voice Mode (press Enter to speak)
-  at startup; Jarvis speaks every reply out loud in both modes.
+  at startup; Jarvis speaks every reply out loud in both modes. Supports `/memory`
+  (view facts/notes) and `/clear` (clear chat history only) in Text Mode.
+
+## Persistent memory
+
+- **Memory** (`memory.py`): Local SQLite database (`jarvis_memory.db`, gitignored) that
+  persists across restarts using only Python's built-in `sqlite3` (no new pip packages).
+  Stores:
+  - `facts` — key/value personal facts (normalized keys, upsert, search, delete)
+  - `notes` — tasks/reminders with add/list/complete
+  - `chat_history` — plain-text user/assistant turns (tool schemas are never stored)
+- **Brain** injects `format_facts_for_prompt()` into the system prompt on every call,
+  so newly saved facts apply immediately. Only final plain-text turns are persisted;
+  intermediate tool-call messages stay in a per-turn temporary buffer.
 
 ## Quick start (Windows)
 
@@ -42,6 +55,7 @@ python main.py
 - `brain.py` — LLM conversation + tool execution
 - `tools.py` — Windows assistant tools + OpenAI schemas
 - `voice.py` — edge-tts TTS + SpeechRecognition STT
+- `memory.py` — persistent SQLite memory (facts, notes, chat history)
 - `.env.example` — copy to `.env` and fill in your keys
 - `requirements.txt` — pinned direct dependencies
 
