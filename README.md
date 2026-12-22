@@ -31,6 +31,19 @@ powered by **NVIDIA Nemotron** via the OpenAI SDK.
   so newly saved facts apply immediately. Only final plain-text turns are persisted;
   intermediate tool-call messages stay in a per-turn temporary buffer.
 
+## Power Windows Tools
+
+- **Windows Tools** (`windows_tools.py`): 8 system-control tools backed by `psutil`,
+  `pycaw`, `screen-brightness-control`, and `pyperclip` (all pinned in
+  `requirements.txt`, installed into `venv`):
+  - `get_system_status` — battery, CPU, RAM, free disk space
+  - `control_volume` — get/set/up/down/mute/unmute/toggle_mute
+  - `control_brightness` — get/set/up/down
+  - `open_app` — strict allowlist of safe apps/folders
+  - `get_clipboard` / `set_clipboard` — read/write clipboard (2000-char cap)
+  - `search_files` — safe-folder filename search with time cap
+  - `lock_screen` — lock Windows workstation
+
 ## Quick start (Windows)
 
 ```powershell
@@ -56,6 +69,7 @@ python main.py
 - `tools.py` — Windows assistant tools + OpenAI schemas
 - `voice.py` — edge-tts TTS + SpeechRecognition STT
 - `memory.py` — persistent SQLite memory (facts, notes, chat history)
+- `windows_tools.py` — Power Windows system-control tools
 - `.env.example` — copy to `.env` and fill in your keys
 - `requirements.txt` — pinned direct dependencies
 
