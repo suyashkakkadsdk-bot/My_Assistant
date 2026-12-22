@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 import memory
+from windows_tools import WINDOWS_TOOLS, WINDOWS_TOOL_HANDLERS
 
 TOOLS = [
     {
@@ -140,6 +141,8 @@ TOOLS = [
     },
 ]
 
+TOOLS += WINDOWS_TOOLS
+
 
 def open_vscode():
     try:
@@ -212,3 +215,19 @@ def complete_note(note_id):
     if memory.complete_note(note_id):
         return f"Note complete mark kar diya: {note_id}"
     return f"Note nahi mila ya pehle se complete hai: {note_id}"
+
+
+TOOL_MAP = {
+    "open_vscode": open_vscode,
+    "open_url": open_url,
+    "search_youtube": search_youtube,
+    "take_screenshot": take_screenshot,
+    "get_current_time": get_current_time,
+    "save_memory": save_memory,
+    "search_memory": search_memory,
+    "delete_memory": delete_memory,
+    "add_note": add_note,
+    "list_notes": list_notes,
+    "complete_note": complete_note,
+}
+TOOL_MAP.update(WINDOWS_TOOL_HANDLERS)

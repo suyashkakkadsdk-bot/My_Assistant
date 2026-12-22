@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 import tools
 import memory
+from tools import TOOL_MAP
 
 load_dotenv()
 
@@ -17,25 +18,24 @@ MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 MAX_MEMORY = 10
 MAX_TOOL_STEPS = 5
 
-TOOL_MAP = {
-    "open_vscode": tools.open_vscode,
-    "open_url": tools.open_url,
-    "search_youtube": tools.search_youtube,
-    "take_screenshot": tools.take_screenshot,
-    "get_current_time": tools.get_current_time,
-    "save_memory": tools.save_memory,
-    "search_memory": tools.search_memory,
-    "delete_memory": tools.delete_memory,
-    "add_note": tools.add_note,
-    "list_notes": tools.list_notes,
-    "complete_note": tools.complete_note,
-}
 
 SYSTEM_PROMPT_BASE = """Namaste! Tum Jarvis ho, ek dostana Windows personal AI assistant.
 Hamesha Roman Hindi (Hinglish) mein jawab do. Jawab chhote, natural aur friendly rakho. Lamba mat likho.
 Agar user koi kaam kahe jo tools se ho sake (VS Code kholna, URL kholna, YouTube search, screenshot, waqt, yaad rakhna, yaad karna, notes), toh usse tool call karke pura karo. Sirf English mat bolo — Hinglish mein baat karo.
+Jawab hamesha plain conversational text mein do — koi Markdown formatting (`**`, `*`, `#`, ya backticks) na lagayen, taki TTS clean padh sake.
+
+Jarvis system bhi control kar sakta hai:
+- Battery/CPU/RAM/disk status: get_system_status (battery charge kitna hai, CPU/RAM usage, disk storage, laptop/system status)
+- Volume: control_volume (get/set/up/down/mute/unmute/toggle_mute)
+- Brightness: control_brightness (get/set/up/down)
+- Apps/folders: open_app (allowed apps only)
+- Clipboard: get_clipboard / set_clipboard
+- Files: search_files (downloads/documents/desktop/pictures/music/project/home)
+- Screen: lock_screen
 
 Agar user koi lasting personal fact, preference ya path bataye (jaise naam, ghar ka pata, pasandida cheez), toh save_memory tool use karke use yaad rakho. Tasks/reminders ke liye add_note, list_notes aur complete_note use karo. Neeche diye gaye saved facts ko directly padho aur relevant hone par unke hisaab se jawab do:
+
+Hamesha tool result ko saccha maano — agar koi tool error return kare, toh kabhi mat kehna ki action successful hua. System info ke liye hamesha get_system_status tool call karo, screenshot ke bajaye.
 
 {saved_facts_block}"""
 
@@ -97,14 +97,21 @@ def chat(user_text):
 
         for call in msg.tool_calls:
             fn = TOOL_MAP.get(call.function.name)
+            args_preview = (call.function.arguments or "{}")
+            if len(args_preview) > 80:
+                args_preview = args_preview[:77] + "..."
             if fn:
+                print(f"[tool] {call.function.name}({args_preview})")
                 try:
                     args = json.loads(call.function.arguments or "{}")
                     result = fn(**args)
+                    print(f"[tool] {call.function.name} -> {str(result)[:120]}")
                 except Exception as exc:
                     result = f"Tool error: {exc}"
+                    print(f"[tool] {call.function.name} ERROR: {exc}")
             else:
                 result = f"Unknown tool: {call.function.name}"
+                print(f"[tool] {call.function.name} -> UNKNOWN TOOL (not in dispatcher)")
             working.append({
                 "role": "tool",
                 "tool_call_id": call.id,
